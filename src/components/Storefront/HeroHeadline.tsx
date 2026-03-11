@@ -15,31 +15,23 @@ export function HeroHeadline() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 8 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        style={{ textAlign: "center", padding: "32px 24px 16px", maxWidth: 720, margin: "0 auto" }}
+        style={{ padding: "20px 16px 12px", borderBottom: "1px solid var(--border)" }}
       >
         <h2 style={{
           fontFamily: "Playfair Display, serif",
           fontStyle: "italic",
-          fontSize: "clamp(20px, 3vw, 28px)",
+          fontSize: 18,
           fontWeight: 400,
           color: "var(--text-primary)",
-          marginBottom: 8,
+          marginBottom: 4,
           lineHeight: 1.2,
         }}>
           {hero_headline}
         </h2>
-        <p style={{
-          fontSize: 13,
-          color: "var(--text-secondary)",
-          marginBottom: 6,
-        }}>
+        <p style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 4, lineHeight: 1.4 }}>
           {hero_subline}
         </p>
-        <p style={{
-          fontSize: 11,
-          color: "var(--text-muted)",
-          letterSpacing: "0.05em",
-        }}>
+        <p style={{ fontSize: 10, color: "var(--text-muted)", letterSpacing: "0.04em" }}>
           {reassurance}
         </p>
       </motion.div>

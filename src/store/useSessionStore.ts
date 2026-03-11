@@ -10,6 +10,18 @@ export interface Message {
   quick_replies?: string[];
 }
 
+export type InsightType = "pain_point" | "praise" | "suggestion";
+
+export interface Insight {
+  id: string;
+  type: InsightType;
+  tag: string;
+  quote: string;
+  use_case: string;
+  price_sensitivity: string;
+  timestamp: Date;
+}
+
 interface StorefrontState {
   hero_headline: string;
   hero_subline: string;
@@ -27,6 +39,7 @@ interface SessionState {
   isLoading: boolean;
   hasStarted: boolean;
   selectedProduct: ShopifyProduct | null;
+  insights: Insight[];
 
   loadProducts: () => Promise<void>;
   sendMessage: (content: string) => Promise<void>;
@@ -40,6 +53,8 @@ const DEFAULT_STOREFRONT: StorefrontState = {
   reassurance: "Free returns · Sustainable fashion · Secure checkout",
 };
 
+const uid = () => Math.random().toString(36).slice(2);
+
 export const useSessionStore = create<SessionState>((set, get) => ({
   messages: [],
   storefront: DEFAULT_STOREFRONT,
@@ -49,6 +64,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   isLoading: false,
   hasStarted: false,
   selectedProduct: null,
+  insights: [],
 
   loadProducts: async () => {
     const products = await fetchShopifyProducts("", 24);
@@ -58,8 +74,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   setSelectedProduct: (p) => set({ selectedProduct: p }),
 
   sendMessage: async (content: string) => {
-    const id = () => Math.random().toString(36).slice(2);
-    const userMsg: Message = { id: id(), role: "user", content };
+    const userMsg: Message = { id: uid(), role: "user", content };
     const historyForAI = [
       ...get().messages.map(m => ({ role: m.role, content: m.content })),
       { role: "user" as const, content },
@@ -82,15 +97,28 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       const pool = shopifyProducts.length ? shopifyProducts : get().allProducts;
       const filtered = scoreAndFilter(pool, result.storefront.filter_tags, result.products_to_show);
 
+      const newInsights: Insight[] = [];
+      if (result.insight) {
+        newInsights.push({
+          id: uid(),
+          type: result.insight.type,
+          tag: result.insight.tag,
+          quote: content,
+          use_case: result.signals.use_case ?? "unknown",
+          price_sensitivity: result.signals.price_sensitivity ?? "unknown",
+          timestamp: new Date(),
+        });
+      }
+
       const aiMsg: Message = {
-        id: id(),
+        id: uid(),
         role: "assistant",
         content: result.reply,
         quick_replies: result.quick_replies ?? [],
       };
 
-      set({
-        messages: [...get().messages, aiMsg],
+      set(s => ({
+        messages: [...s.messages, aiMsg],
         storefront: {
           hero_headline: result.storefront.hero_headline,
           hero_subline: result.storefront.hero_subline,
@@ -101,10 +129,11 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         visibleProducts: filtered,
         productsToShow: result.products_to_show as 1 | 3 | 6,
         isLoading: false,
-      });
+        insights: [...s.insights, ...newInsights],
+      }));
     } catch {
       const errorMsg: Message = {
-        id: id(),
+        id: uid(),
         role: "assistant",
         content: "Sorry, something went wrong. Please try again.",
         quick_replies: ["Try again", "Start over"],

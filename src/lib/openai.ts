@@ -21,6 +21,10 @@ Respond ONLY with valid JSON:
     "use_case": "wedding|gift|everyday|work|party|unknown",
     "urgency": "low|medium|high|unknown"
   },
+  "insight": {
+    "type": "pain_point|praise|suggestion",
+    "tag": "short tag e.g. 'Delivery', 'Pricing', 'Product Quality'"
+  },
   "storefront": {
     "hero_headline": "Editorial headline, 5-8 words, luxurious and specific",
     "hero_subline": "Supporting line, 10-15 words",
@@ -32,6 +36,13 @@ Respond ONLY with valid JSON:
   },
   "products_to_show": 1
 }
+
+insight rules:
+- Extract ONE insight per message based on what the user expressed
+- "pain_point": frustration, complaint, unmet need (e.g. "nothing fits", "too expensive")
+- "praise": satisfaction, compliment (e.g. "love your packaging", "great quality")
+- "suggestion": feature request, improvement idea (e.g. "wish you had more sizes")
+- If the message has no clear insight, omit the "insight" field entirely
 
 quick_replies rules:
 - 3 short clickable options to help the user refine (e.g. "Under €150", "Something formal", "It's a gift")
@@ -50,6 +61,7 @@ export interface AIResponse {
   reply: string;
   quick_replies: string[];
   signals: Record<string, string>;
+  insight?: { type: "pain_point" | "praise" | "suggestion"; tag: string };
   storefront: {
     hero_headline: string;
     hero_subline: string;
